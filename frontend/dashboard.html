@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Dashboard</h2>
+
+    <textarea
+        id="note"
+        placeholder="Enter secure note"
+    ></textarea>
+
+    <button onclick="saveNote()">
+        Save Encrypted Note
+    </button>
+
+    <button onclick="rsaEncrypt()">
+        RSA Encrypt
+    </button>
+
+    <button onclick="eccSign()">
+        ECC Sign
+    </button>
+
+    <pre id="output"></pre>
+
+</div>
+
+<script src="/js/dashboard.js"></script>
+
+</body>
+
+</html>
