@@ -1,100 +1,93 @@
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import padding
-from cryptography.hazmat.primitives.asymmetric import ec
-
+import subprocess
 import base64
 import os
 
-AES_KEY_FILE = "secrets/aes.key"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-def load_aes_key():
-    with open(AES_KEY_FILE, "rb") as f:
-        return f.read()
+CERT_DIR = os.path.join(BASE_DIR, "certs")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+SECRET_DIR = os.path.join(BASE_DIR, "secrets")
 
-def encrypt_note(note):
+def aes_encrypt(message):
 
-    key = load_aes_key()
+    plaintext_file = os.path.join(DATA_DIR, "plaintext.txt")
+    encrypted_file = os.path.join(DATA_DIR, "encrypted.bin")
+    aes_key = os.path.join(SECRET_DIR, "aes.key")
 
-    aes = AESGCM(key)
+    with open(plaintext_file, "w") as f:
+        f.write(message)
 
-    nonce = os.urandom(12)
+    cmd = [
+        "openssl",
+        "enc",
+        "-aes-256-cbc",
+        "-pbkdf2",
+        "-salt",
+        "-in",
+        plaintext_file,
+        "-out",
+        encrypted_file,
+        "-pass",
+        f"file:{aes_key}"
+    ]
 
-    ciphertext = aes.encrypt(
-        nonce,
-        note.encode(),
-        None
-    )
+    subprocess.run(cmd, check=True)
 
-    return base64.b64encode(
-        nonce + ciphertext
-    ).decode()
+    with open(encrypted_file, "rb") as f:
+        return base64.b64encode(f.read()).decode()
 
-def decrypt_note(data):
-
-    key = load_aes_key()
-
-    raw = base64.b64decode(data)
-
-    nonce = raw[:12]
-    ciphertext = raw[12:]
-
-    aes = AESGCM(key)
-
-    decrypted = aes.decrypt(
-        nonce,
-        ciphertext,
-        None
-    )
-
-    return decrypted.decode()
 
 def rsa_encrypt(message):
 
-    with open(
-        "certs/rsa_public.pem",
-        "rb"
-    ) as f:
+    plaintext_file = os.path.join(DATA_DIR, "plaintext.txt")
+    encrypted_file = os.path.join(DATA_DIR, "rsa_encrypted.bin")
 
-        public_key = serialization.load_pem_public_key(
-            f.read()
-        )
+    public_key = os.path.join(CERT_DIR, "rsa_public.pem")
 
-    encrypted = public_key.encrypt(
-        message.encode(),
+    with open(plaintext_file, "w") as f:
+        f.write(message)
 
-        padding.OAEP(
-            mgf=padding.MGF1(
-                algorithm=hashes.SHA256()
-            ),
+    cmd = [
+        "openssl",
+        "pkeyutl",
+        "-encrypt",
+        "-pubin",
+        "-inkey",
+        public_key,
+        "-in",
+        plaintext_file,
+        "-out",
+        encrypted_file
+    ]
 
-            algorithm=hashes.SHA256(),
-            label=None
-        )
-    )
+    subprocess.run(cmd, check=True)
 
-    return base64.b64encode(
-        encrypted
-    ).decode()
+    with open(encrypted_file, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
 
 def ecc_sign(message):
 
-    with open(
-        "certs/ecc_private.pem",
-        "rb"
-    ) as f:
+    plaintext_file = os.path.join(DATA_DIR, "plaintext.txt")
+    signature_file = os.path.join(DATA_DIR, "signature.bin")
 
-        private_key = serialization.load_pem_private_key(
-            f.read(),
-            password=None
-        )
+    private_key = os.path.join(CERT_DIR, "ecc_private.pem")
 
-    signature = private_key.sign(
-        message.encode(),
-        ec.ECDSA(hashes.SHA256())
-    )
+    with open(plaintext_file, "w") as f:
+        f.write(message)
 
-    return base64.b64encode(
-        signature
-    ).decode()
+    cmd = [
+        "openssl",
+        "dgst",
+        "-sha256",
+        "-sign",
+        private_key,
+        "-out",
+        signature_file,
+        plaintext_file
+    ]
+
+    subprocess.run(cmd, check=True)
+
+    with open(signature_file, "rb") as f:
+        return base64.b64encode(f.read()).decode()

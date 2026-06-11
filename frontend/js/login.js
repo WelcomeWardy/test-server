@@ -1,23 +1,18 @@
 async function login() {
 
     const username =
-        document.getElementById(
-            "username"
-        ).value
+        document.getElementById("username").value;
 
     const password =
-        document.getElementById(
-            "password"
-        ).value
+        document.getElementById("password").value;
 
-    const res = await fetch(
+    const response = await fetch(
         "/api/login",
         {
             method: "POST",
 
             headers: {
-                "Content-Type":
-                "application/json"
+                "Content-Type": "application/json"
             },
 
             body: JSON.stringify({
@@ -25,18 +20,17 @@ async function login() {
                 password
             })
         }
-    )
+    );
 
-    const data = await res.json()
+    const data = await response.json();
 
-    if(data.token){
+    if (data.message == "Login successful") {
 
-        localStorage.setItem(
-            "token",
-            data.token
-        )
+        window.location.href = "/dashboard.html";
+    }
 
-        window.location =
-            "/dashboard.html"
+    else {
+
+        alert(data.message);
     }
 }

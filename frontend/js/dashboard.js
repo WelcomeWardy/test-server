@@ -5,11 +5,6 @@ async function saveNote() {
             "note"
         ).value
 
-    const token =
-        localStorage.getItem(
-            "token"
-        )
-
     const res = await fetch(
         "/api/store_note",
         {
@@ -19,13 +14,10 @@ async function saveNote() {
 
                 "Content-Type":
                 "application/json",
-
-                "Authorization":
-                "Bearer " + token
             },
 
             body: JSON.stringify({
-                note
+                message: note
             })
         }
     )

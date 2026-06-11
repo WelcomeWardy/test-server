@@ -1,13 +1,22 @@
-FROM python:3.11-slim
+FROM python:3.11
 
-RUN apt-get update && \
-    apt-get install -y openssl
+RUN apt-get update && apt-get install -y \
+    openssl \
+    gcc \
+    libssl-dev
 
 WORKDIR /app
 
-COPY backend/ .
+COPY backend/requirements.txt .
 
 RUN pip install -r requirements.txt
+
+COPY backend/ .
+
+RUN gcc test_crypto.c \
+    -o crypto_test \
+    -lssl \
+    -lcrypto
 
 EXPOSE 5000
 

@@ -1,4 +1,4 @@
-version: '3'
+version: "3"
 
 services:
 
@@ -11,15 +11,10 @@ services:
     container_name: crypto_backend
 
     volumes:
-      - ./backend/database:/app/database
+      - ./backend:/app
 
-  frontend:
-
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend
-
-    container_name: crypto_frontend
+    expose:
+      - "5000"
 
   nginx:
 
@@ -37,4 +32,3 @@ services:
 
     depends_on:
       - backend
-      - frontend
